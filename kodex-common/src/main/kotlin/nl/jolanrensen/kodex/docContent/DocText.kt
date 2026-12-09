@@ -1,5 +1,7 @@
 package nl.jolanrensen.kodex.docContent
 
+import nl.jolanrensen.kodex.utils.letIf
+
 /**
  * The entire comment, including the `*`-stuff and potential leading/trailing spaces.
  */
@@ -98,9 +100,20 @@ fun DocText.getDocContentWithMap(): Pair<DocContent, List<Int>> {
 
 /**
  * Turns multi-line String into valid KDoc/Javadoc.
+ *
+ * If [repairEnds] is true, the start and end of the comment are always put on
+ * their own lines, even if the content does not start or end with a newline.
+ * The exception is single-line comments, those are allowed.
  */
-fun DocContent.toDocText(indent: Int = 0): DocText =
-    this.value
+fun DocContent.toDocText(indent: Int = 0, repairEnds: Boolean = true): DocText =
+    value
+        .letIf({ repairEnds && it.isNotEmpty() && '\n' in it }) {
+            it.letIf(!it.startsWith("\n")) {
+                "\n$it"
+            }.letIf(!it.endsWith("\n")) {
+                "$it\n"
+            }
+        }
         .split('\n')
         .toMutableList()
         .let {
@@ -115,7 +128,7 @@ fun DocContent.toDocText(indent: Int = 0): DocText =
                     if (index != 0) append("\n")
                     append(" ".repeat(indent))
 
-                    if (!(index == 0 || index == it.lastIndex && lastIsBlank)) {
+                    if (index != 0 && !(index == it.lastIndex && lastIsBlank)) {
                         append(" *")
                         if (s.isNotEmpty()) append(" ")
                     }
