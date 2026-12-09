@@ -629,11 +629,11 @@ abstract class RunKodexAction {
 
         return when {
             // don't create empty kdoc, just remove it altogether
-            newDocContent.value.isEmpty() && !sourceHasDocumentation -> range to ""
+            newDocContent.value.isBlank() && !sourceHasDocumentation -> range to ""
 
             // don't create empty kdoc, just remove it altogether
             // We need to expand the replace-range so that the newline is also removed
-            newDocContent.value.isEmpty() && sourceHasDocumentation -> {
+            newDocContent.value.isBlank() && sourceHasDocumentation -> {
                 val prependingNewlineIndex = fileContent
                     .indexOfLastOrNullWhile('\n', range.first - 1) { it.isWhitespace() }
 
@@ -654,7 +654,7 @@ abstract class RunKodexAction {
             }
 
             // create a new kdoc at given range
-            newDocContent.value.isNotEmpty() && !sourceHasDocumentation -> {
+            !sourceHasDocumentation -> {
                 val newKdoc = buildString {
                     append(newDocContent.toDocText().value)
                     append("\n")
@@ -665,7 +665,7 @@ abstract class RunKodexAction {
             }
 
             // replace the existing kdoc with the new one
-            newDocContent.value.isNotEmpty() && sourceHasDocumentation -> {
+            sourceHasDocumentation -> {
                 val newKdoc = newDocContent.toDocText(docIndent).value.trimStart()
 
                 range to newKdoc

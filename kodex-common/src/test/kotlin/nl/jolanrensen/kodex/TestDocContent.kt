@@ -41,11 +41,20 @@ class TestDocContent {
              * @see [com.example.plugin.KdocIncludePlugin] */
         """.trimIndent().asDocText()
 
+        val expectedKDoc = """
+            /**
+             * Hello World!
+             *
+             * @see [com.example.plugin.KdocIncludePlugin]
+             */
+        """.trimIndent().asDocText()
+
         val expected = "Hello World!\n\n@see [com.example.plugin.KdocIncludePlugin]"
             .asDocContent()
         kdoc.getDocContent() shouldBe expected
 
-        kdoc.getDocContent().toDocText() shouldBe kdoc
+        kdoc.getDocContent().toDocText(repairEnds = false) shouldBe kdoc
+        kdoc.getDocContent().toDocText() shouldBe expectedKDoc
 
         kdoc.getDocContentWithMap().second.forEachIndexed { x, y ->
             expected.value[x] shouldBe kdoc.value[y]
@@ -59,11 +68,19 @@ class TestDocContent {
              * @see [com.example.plugin.KdocIncludePlugin] */
         """.trimIndent().asDocText()
 
+        val expectedKDoc = """
+            /**
+             * Hello World!
+             * @see [com.example.plugin.KdocIncludePlugin]
+             */
+        """.trimIndent().asDocText()
+
         val expected = "Hello World!\n@see [com.example.plugin.KdocIncludePlugin]"
             .asDocContent()
         kdoc.getDocContent() shouldBe expected
 
-        kdoc.getDocContent().toDocText() shouldBe kdoc
+        kdoc.getDocContent().toDocText(repairEnds = false) shouldBe kdoc
+        kdoc.getDocContent().toDocText() shouldBe expectedKDoc
 
         kdoc.getDocContentWithMap().second.forEachIndexed { x, y ->
             expected.value[x] shouldBe kdoc.value[y]
